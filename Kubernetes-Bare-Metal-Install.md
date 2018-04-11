@@ -87,6 +87,9 @@ vala 172.19.55.26
     `systemctl -l status $SERVICES`
 `done`
 
+# DEPLOY DASHBOARD
+> kubectl create -f https://raw.githubusercontent.com/kubernetes/dashboard/master/src/deploy/recommended/kubernetes-dashboard.yaml
+
 
 # Current Issue
 
