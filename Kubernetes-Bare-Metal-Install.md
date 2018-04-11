@@ -1,94 +1,96 @@
-####INSTAL KUBERNETES
-yum -y install kubernetes
-####INSTALL ETCD
-yum -y install etcd
-
-###
+# IP ADDRESSES
+***
 oneill 172.19.55.20
+***
 atlantis 172.19.55.10
+***
 vala 172.19.55.26
-#####
-ON ALL MACHINES
-#######
-echo "172.19.55.20    oneill-master
+
+# INSTAL KUBERNETES
+> yum -y install kubernetes
+
+# INSTALL ETCD
+> yum -y install etcd
+
+# ON ALL MACHINES
+> echo "172.19.55.20    oneill-master
 172.19.55.10    atl-node" >> /etc/hosts
-###########
-Edit /etc/kubernetes/config
-#################
-echo "# Comma separated list of nodes in the etcd cluster
-KUBE_MASTER="--master=http://oneill-master:8080"" >> 
-####
-Disable firewall
-#####
-systemctl mask firewalld.service
-systemctl stop firewalld.service
-#######
-configure kubernetes on the master
-#######
-echo "# The address on the local server to listen to.
-vaddress=0.0.0.0"
 
-# Comma separated list of nodes in the etcd cluster
-KUBE_ETCD_SERVERS="--etcd-servers=http://127.0.0.1:2379"
+# Edit /etc/kubernetes/config
+>KUBE_MASTER="--master=http://oneill-master:8080"" >> 
 
-# Address range to use for services
-KUBE_SERVICE_ADDRESSES="--service-cluster-ip-range=10.254.0.0/16"
+# Disable firewall
+> systemctl mask firewalld.service 
+>systemctl stop firewalld.service
 
-# Add your own!
-KUBE_API_ARGS=""" >> /etc/kubernetes/apiserver
+# configure kubernetes on the master
 
-##################
+`# The address on the local server to listen to.`
+`vaddress=0.0.0.0"`
 
-echo "ETCD_LISTEN_CLIENT_URLS="http://0.0.0.0:2379"" >> /etc/etcd/etcd.conf
+`# Comma separated list of nodes in the etcd cluster`
+`>KUBE_ETCD_SERVERS="--etcd-servers=http://127.0.0.1:2379"`
 
-##################
+`# Address range to use for services`
+`KUBE_SERVICE_ADDRESSES="--service-cluster-ip-range=10.254.0.0/16"`
 
-echo "###
+`# Add your own!`
+`KUBE_API_ARGS=""" >> /etc/kubernetes/apiserver`
+
+# Edit etcd.conf
+> "ETCD_LISTEN_CLIENT_URLS="http://0.0.0.0:2379"" >> /etc/etcd/etcd.conf
+
+
+
+
 # Kubernetes kubelet (node) config
 
-# The address for the info server to serve on (set to 0.0.0.0 or "" for all interfaces)
-KUBELET_ADDRESS="--address=0.0.0.0"
+`# The address for the info server to serve on (set to 0.0.0.0 or "" for all interfaces)`
+`KUBELET_ADDRESS="--address=0.0.0.0"`
 
-# You may leave this blank to use the actual hostname
-KUBELET_HOSTNAME="--hostname-override=fed-node"
+`# You may leave this blank to use the actual hostname`
+`KUBELET_HOSTNAME="--hostname-override=fed-node"`
 
-# location of the api-server
-KUBELET_ARGS="--cgroup-driver=systemd --kubeconfig=/etc/kubernetes/master-kubeconfig.yaml --require-kubeconfig"
+`# location of the api-server`
+`KUBELET_ARGS="--cgroup-driver=systemd --kubeconfig=/etc/kubernetes/master-kubeconfig.yaml --require-kubeconfig"`
 
-# Add your own!
-KUBELET_ARGS=""
+`# Add your own!`
+`KUBELET_ARGS=""`
 
-kind: Config
-clusters:
-- name: local 
-cluster:
-    server: http://fed-master:8080
-users:
-- name: kubelet
-contexts:
-- context:
-    cluster: local
-    user: kubelet
-  name: kubelet-context
-current-context: kubelet-context" >> /etc/kubernetes/kubelet
+# Update the yaml -- /etc/kubernetes/master-kubeconfig.yaml
 
-#####
-Start services on Nodes
+`kind: Config`
+`clusters:`
+`- name: local `
+`cluster:`
+    `server: http://oneill-master:8080`
+`users:`
+`- name: kubelet`
+`contexts:`
+`- context:`
+    `cluster: local`
+    `user: kubelet`
+  `name: kubelet-context`
+`current-context: kubelet-context" >> /etc/kubernetes/kubelet`
 
-for SERVICES in kube-proxy kubelet docker; do 
-    systemctl restart $SERVICES
-    systemctl enable $SERVICES
-    systemctl status $SERVICES 
-done
+# Start services on Nodes
 
-for SERVICES in etcd kube-apiserver kube-controller-manager kube-scheduler; do
-    systemctl -l restart $SERVICES
-    systemctl -l enable $SERVICES
-    systemctl -l status $SERVICES
-done
+`for SERVICES in kube-proxy kubelet docker; do `
+    `systemctl restart $SERVICES`
+    `systemctl enable $SERVICES`
+    `systemctl status $SERVICES `
+`done`
+
+`for SERVICES in etcd kube-apiserver kube-controller-manager kube-scheduler; do`
+    `systemctl -l restart $SERVICES`
+    `systemctl -l enable $SERVICES`
+    `systemctl -l status $SERVICES`
+`done`
 
 
-#Error from server (BadRequest): error when creating "dashboard-admin.yaml": Clust                                                                                       erRoleBinding in version "v1beta1" cannot be handled as a ClusterRoleBinding: no                                                                                        kind "ClusterRoleBinding" is registered for version "rbac.authorization.k8s.io/v1                                                                                       beta1"
+# Current Issue
+
+Error from server (BadRequest): error when creating "dashboard-admin.yaml": Clust                                                                                       erRoleBinding in version "v1beta1" cannot be handled as a ClusterRoleBinding: no                                                                                        kind "ClusterRoleBinding" is registered for version "rbac.authorization.k8s.io/v1                                                                                       beta1"
 #kubectl create -f https://raw.githubusercontent.com/kubernetes/dashboard/v1.5.1/src/deploy/kubernetes-dashboard.yaml
 
 
