@@ -15,13 +15,20 @@ tar -xvzf Jinja2-2.10.tar.gz
 yum install python-pip
 python -m pip install --upgrade pip setuptools wheel
 pip install Jinja2
+if error stating 2.7.2 already installed then 
+pip uninstall jinja2 and then pip instal jinja2 and it should install 2.10
 
 # install  netaddr
 pip install netaddr
 
-#ensure ipv4
-sysctl net.ipv4.ip_forward
+# ensure ipv4
+> sysctl net.ipv4.ip_forward
+
 results should = 1
+
+if not then
+
+> sysctl -w net.ipv4.ip_forward=1
 
 # install kubespray 
 yum install git-all
