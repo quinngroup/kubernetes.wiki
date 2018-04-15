@@ -1,0 +1,30 @@
+# Install EPEL
+yum install https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
+yum update
+# Install Ansible
+yum install ansible
+ansible localhost -m ping
+output should be:
+ localhost | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+# download Jinja2 v2.10
+ wget https://pypi.python.org/packages/56/e6/332789f295cf22308386cf5bbd1f4e00ed11484299c5d7383378cf48ba47/Jinja2-2.10.tar.gz#md5=61ef1117f945486472850819b8d1eb3d
+tar -xvzf Jinja2-2.10.tar.gz
+yum install python-pip
+python -m pip install --upgrade pip setuptools wheel
+pip install Jinja2
+
+# install  netaddr
+pip install netaddr
+
+#ensure ipv4
+sysctl net.ipv4.ip_forward
+results should = 1
+
+# install kubespray 
+yum install git-all
+git clone https://github.com/kubernetes-incubator/kubespray.git
+cd kubespray
+git checkout -b tags/v2.3.
