@@ -41,3 +41,8 @@ declare -a IPS=(172.19.55.20 172.19.55.10 172.19.55.26)
 CONFIG_FILE=inventory/mycluster/hosts.ini python36 contrib/inventory_builder/inventory.py ${IPS[@]}
 ansible-playbook -i inventory/mycluster/hosts.ini cluster.yml
 
+
+kubectl create clusterrolebinding my-dashboard-tokenb --clusterrole=cluster-admin --serviceaccount=default:my-dashboard-tokenb
+kubectl get secrets
+kubectl describe secret my-dashboard-tokenb-token-rhgwv
+
