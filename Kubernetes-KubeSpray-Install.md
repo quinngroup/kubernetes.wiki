@@ -35,3 +35,9 @@ yum install git-all
 git clone https://github.com/kubernetes-incubator/kubespray.git
 cd kubespray
 git checkout -b tags/v2.3.
+
+# configure
+declare -a IPS=(172.19.55.20 172.19.55.10 172.19.55.26) 
+CONFIG_FILE=inventory/mycluster/hosts.ini python36 contrib/inventory_builder/inventory.py ${IPS[@]}
+ansible-playbook -i inventory/mycluster/hosts.ini cluster.yml
+
